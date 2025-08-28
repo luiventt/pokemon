@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartinhas Pokémon - Loja</title>
+    <!-- Adicionando Tailwind CSS para melhorar a estética e layout responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados para um design mais limpo e moderno com mais rosa */
+        body {
+            background-color: #fbe8ec; /* Fundo suave em tom de rosa */
+            font-family: 'Inter', sans-serif;
+            color: #4a5568; /* Cor de texto mais escura para melhor contraste */
+        }
+        /* Classe para desfocar o fundo */
+        .background-blurred {
+            filter: blur(5px);
+            pointer-events: none;
+            transition: filter 0.3s ease-in-out;
+        }
+        header {
+            background-color: #ffffff; /* Fundo branco limpo para o cabeçalho */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        h1 {
+            color: #ef56a0; /* Mantendo a cor principal de destaque */
+            font-family: Arial, sans-serif;
+        }
+        .cartas {
+            background-color: #fef7fa; /* Fundo do card em um rosa bem sutil */
+            border-radius: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); /* Sombra mais sutil */
+            cursor: pointer;
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .cartas:hover {
+            transform: translateY(-5px); /* Efeito de elevação ao passar o mouse */
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15); /* Sombra mais pronunciada no hover */
+        }
+        .cartas img {
+            width: 80%;
+            height: auto;
+            border-radius: 0.5rem;
+            object-fit: contain;
+        }
+        .btn-comprar {
+            background-color: #ef56a0;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px; /* Botão arredondado estilo pílula */
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-comprar:hover {
+            background-color: #d14187;
+            transform: scale(1.05);
+        }
+        .btn-cart, .btn-back {
+            background-color: #f3dad8;
+            color: #ef56a0;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            transition: all 0.2s;
+            border: none; /* Remover a borda para um visual mais limpo */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-cart:hover, .btn-back:hover {
+            background-color: #ef56a0;
+            color: #f3dad8;
+        }
+        .btn-remover {
+            background-color: #d14187;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-remover:hover {
+            background-color: #a32d66;
+        }
+        /* Estilo para o modal de detalhes */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: #f3dad8;
+            border-radius: 1.5rem; /* Cantos mais arredondados */
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            padding: 2.5rem;
+            max-width: 90%;
+            max-height: 90%;
+            overflow: auto;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            cursor: pointer;
+            font-size: 2rem;
+            color: #ef56a0;
+            font-weight: bold;
+        }
+
+        /* Estilos para a barra de pesquisa que expande */
+        .search-container {
+            position: relative;
+            width: 250px;
+            transition: width 0.3s ease-in-out;
+        }
+        .search-container.expanded {
+            width: 400px;
+        }
+        #search-input {
+            width: 100%;
+            transition: width 0.3s ease-in-out;
+            border-radius: 9999px; /* Input arredondado */
+        }
+
+        /* Estilo para estrelas de avaliação */
+        .star-rating .star {
+            color: #ccc;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+        .star-rating .star.selected, .star-rating .star:hover {
+            color: #FFD700; /* Dourado */
+        }
+        .star-rating-display .star {
+            color: #FFD700;
+        }
+
+        @media (max-width: 640px) {
+            .search-container {
+                width: 100%;
+            }
+            .search-container.expanded {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans">
+
+    <header id="main-header" class="flex flex-col md:flex-row items-center justify-between px-8 py-4 mb-8 sticky top-0 z-50">
+        <div class="flex items-center justify-center w-full md:w-auto">
+            <h1 class="text-center font-bold text-4xl whitespace-nowrap">Cartinhas Pokémon</h1>
+        </div>
+        <div class="flex items-center gap-4 mt-4 md:mt-0 w-full md:w-auto">
+            <!-- Container para a barra de pesquisa que expande -->
+            <div id="search-container" class="search-container">
+                <input id="search-input" type="text" placeholder="Pesquisar cartas..." class="p-3 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-pink-300">
+            </div>
+            <button onclick="goToCarrinho()" class="btn-cart whitespace-nowrap">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M3 1a1 1 0 000 2h1a1 1 0 000-2H3zM5 4.5a.5.5 0 01.5.5V10h8V5a.5.5 0 011 0v5a1.5 1.5 0 01-1.5 1.5H6.25a1.5 1.5 0 01-1.5-1.5V5a.5.5 0 01.5-.5zM15 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM6.5 16a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                </svg>
+                Ver Carrinho
+            </button>
+        </div>
+    </header>
+
+    <!-- Página da Loja -->
+    <div id="store-page">
+        <main class="min-h-[80vh] p-8 container mx-auto">
+            <!-- Vitrine de cartas - Título adicionado -->
+            <h2 class="text-3xl font-bold text-[#ef56a0] text-center mb-10">Coleção de Cartas</h2>
+            <div id="vitrine" class="vitrine grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <!-- As cartas serão renderizadas aqui pelo JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Página do Carrinho (oculta por padrão) -->
+    <div id="cart-page" class="hidden min-h-[80vh] p-8 container mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold text-[#ef56a0]">Seu Carrinho</h2>
+            <button onclick="goToStore()" class="btn-back">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                </svg>
+                Voltar à Loja
+            </button>
+        </div>
+        <div id="carrinho-lista" class="overflow-y-auto max-h-[70vh] space-y-4">
+            <!-- Itens do carrinho serão inseridos aqui -->
+        </div>
+        <div class="mt-8 pt-6 border-t border-gray-300">
+            <p class="text-2xl font-bold text-[#ef56a0]">Total: <span id="carrinho-total">R$ 0,00</span></p>
+            <button onclick="finalizarCompra()" class="mt-6 w-full bg-[#ef56a0] text-white py-3 rounded-full font-bold hover:bg-[#d14187] transition-colors">Finalizar Compra</button>
+        </div>
+    </div>
+
+    <footer id="main-footer" class="bg-[#f3dad8] text-gray-500 py-8 mt-12">
+        <div class="container mx-auto text-center px-4">
+            <h3 class="text-xl font-bold text-[#ef56a0] mb-2">Cartinhas Pokémon</h3>
+            <p class="text-sm mb-2">Sua melhor loja de cards colecionáveis online.</p>
+            <p class="text-sm">Para qualquer dúvida, entre em contato conosco:</p>
+            <p class="text-lg font-bold mt-1">(15) 4002-8922</p>
+            <p class="text-xs mt-4 pt-4 border-t border-gray-200 opacity-75">
+                &copy; 2024 Cartinhas Pokémon. Todos os direitos reservados.
+            </p>
+        </div>
+    </footer>
+
+    <!-- Modal para visualização de cartas -->
+    <div id="card-modal" class="modal hidden" onclick="fecharModal()">
+        <div id="modal-content" class="modal-content text-center" onclick="event.stopPropagation()">
+            <span class="close-btn" onclick="fecharModal()">&times;</span>
+            <img id="modal-image" class="w-2/3 h-auto mx-auto my-4" src="" alt="Carta em destaque">
+            <h2 id="modal-title" class="text-2xl font-bold text-[#ef56a0] mb-2"></h2>
+            <p id="modal-price" class="text-xl font-bold mb-4"></p>
+            <!-- A descrição da carta agora usa 'text-sm' para um tamanho menor -->
+            <p id="modal-description" class="text-sm text-gray-600 mb-6"></p>
+            <button id="modal-buy-btn" class="btn-comprar">Adicionar ao Carrinho</button>
+
+            <!-- Seção de Avaliações -->
+            <div class="mt-8 pt-6 border-t border-gray-300 text-left">
+                <h3 class="text-xl font-bold text-[#ef56a0] mb-4">Avaliações dos Clientes</h3>
+                <div id="avaliacoes-container" class="space-y-4 max-h-60 overflow-y-auto pr-2">
+                    <!-- As avaliações serão renderizadas aqui -->
+                </div>
+
+                <h4 class="text-lg font-bold text-[#ef56a0] mt-6 mb-2">Deixe sua Avaliação</h4>
+                <form id="avaliacao-form" class="space-y-3">
+                    <input type="hidden" id="card-id-avaliacao">
+                    <input type="text" id="user-name" placeholder="Seu nome" class="w-full p-2 border border-gray-300 rounded-lg">
+                    <div class="star-rating">
+                        <span class="star" data-value="1">&#9733;</span>
+                        <span class="star" data-value="2">&#9733;</span>
+                        <span class="star" data-value="3">&#9733;</span>
+                        <span class="star" data-value="4">&#9733;</span>
+                        <span class="star" data-value="5">&#9733;</span>
+                    </div>
+                    <textarea id="review-comment" placeholder="Seu comentário..." rows="3" class="w-full p-2 border border-gray-300 rounded-lg resize-none"></textarea>
+                    <button type="submit" class="w-full btn-comprar">Enviar Avaliação</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Array de objetos para simular um banco de dados de produtos
+        const produtos = [
+            { id: 1, nome: "sylveon ex", imagem: "https://assets.pokemon.com/static-assets/content-assets/cms2-es-xl/img/cards/web/SV08/SV08_LA_86.png", preco: 25.50, descricao: "Uma carta Pokémon EX poderosa e versátil, Sylveon EX é conhecida por seu charme e ataques devastadores. Essencial para colecionadores e jogadores competitivos." },
+            { id: 2, nome: "sylveon - GX", imagem: "https://m.media-amazon.com/images/I/51XSbNg7eVL._UF894,1000_QL80_.jpg", preco: 55.00, descricao: "A rara e cobiçada Sylveon GX, com uma arte de tirar o fôlego. Seus ataques GX podem virar o jogo a seu favor. Uma carta obrigatória para qualquer fã de Pokémon." },
+            { id: 3, nome: "Syelveon - EX", imagem: "https://img.mypcards.com/img/2/208/pokemon_gen_rc21/pokemon_gen_rc21_en.jpg", preco: 30.75, descricao: "Esta carta de Sylveon EX apresenta uma arte única e vibrante da coleção Generations. Com ataques que combinam força e estratégia, é uma adição valiosa ao seu deck." },
+            { id: 4, nome: "Syelveon - EX", imagem: "https://img.mypcards.com/img/2/2209/pokemon_pre_156_131/pokemon_pre_156_131_pt.jpg", preco: 45.90, descricao: "Uma edição especial de Sylveon EX com uma arte promocional deslumbrante. Perfeita para colecionadores que buscam cartas raras e com design exclusivo para sua coleção." },
+            { id: 5, nome: "Rapidash", imagem: "https://repositorio.sbrauble.com/arquivos/in/pokemon_bkp/cd/165/5401s_SWSH111.jpg", preco: 15.00, descricao: "O rápido e elegante Rapidash galopa para a batalha com ataques de fogo velozes. Uma carta comum mas cheia de estilo, ideal para decks rápidos e dinâmicos." },
+            { id: 6, nome: "alcremie", imagem: "https://cdn.awsli.com.br/2500x2500/792/792808/produto/197836755/28578185swsh4pt5_ptbr_64_2x-7fd099ca81.jpg", preco: 12.00, descricao: "Alcremie é um Pokémon fada que adoça a batalha com seus ataques especiais. Sua habilidade de recuperação pode ser crucial para manter seus outros Pokémons na luta." },
+            { id: 7, nome: "mimikyu", imagem: "https://m.media-amazon.com/images/I/61rBVZycxPL._UF894,1000_QL80_.jpg", preco: 40.00, descricao: "A misteriosa Mimikyu disfarçada de Pikachu. Uma carta popular e poderosa, com ataques que confundem e debilitam o oponente. Uma peça chave para decks estratégicos." },
+            { id: 8, nome: "alcremie - EX", imagem: "https://img.mypcards.com/img/2/2238/pokemon_jtg_075_159/pokemon_jtg_075_159_pt.jpg", preco: 35.50, descricao: "Alcremie em sua forma EX, com um design de carta que brilha. Com habilidades de suporte e ataque, é uma carta excelente para decks que precisam de versatilidade." },
+            { id: 9, nome: "bubassaur", imagem: "https://pocket.pokemongohub.net/_next/image?url=%2Ftcg-pocket%2Fcards%2Fa1%2Fwebp%2FcPK_20_000010_00_FUSHIGIDANE_AR_M_M_en_US.webp&w=640&q=75", preco: 18.00, descricao: "O clássico inicial de planta, Bulbasaur, em uma carta de arte alternativa. Perfeita para colecionadores nostálgicos e fãs dos Pokémon originais." },
+            { id: 10, nome: "squirte", imagem: "https://m.media-amazon.com/images/I/71NzvKxz01L._UF894,1000_QL80_.jpg", preco: 22.00, descricao: "O adorável Squirtle, um dos iniciais de água, em uma carta que captura seu espírito aventureiro. Um item essencial para qualquer coleção de Pokémon." },
+            { id: 11, nome: "charmander", imagem: "https://pocket.pokemongohub.net/_next/image?url=%2Ftcg-pocket%2Fcards%2Fa1%2Fwebp%2FcPK_20_000330_00_HITOKAGE_AR_M_M_en_US.webp&w=384&q=75", preco: 28.00, descricao: "A carta de Charmander, o inicial de fogo, é uma peça-chave para iniciar a linha de evolução. Com um visual clássico, é um item indispensável para os fãs." },
+            { id: 12, nome: "pikachu", imagem: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_c3nxApuVXg30636E0k-V2BPjUEo55yohPg&s", preco: 50.00, descricao: "Pikachu, o mascote mais famoso de Pokémon, em uma carta especial. Um item de colecionador, perfeito para exibir e completar sua coleção com o Pokémon elétrico mais amado." }
+        ];
+
+        // Array para simular as avaliações
+        let avaliacoes = [
+            { id: 1, cardId: 1, userName: "Ana", rating: 5, comment: "Carta linda e chegou em perfeito estado! Super recomendo!", date: "2024-05-10" },
+            { id: 2, cardId: 1, userName: "Bruno", rating: 4, comment: "Ótima carta, mas o preço poderia ser um pouco mais baixo.", date: "2024-05-12" },
+            { id: 3, cardId: 3, userName: "Carla", rating: 5, comment: "Adorei a arte dessa carta de Sylveon, muito bem feita.", date: "2024-05-15" }
+        ];
+        
+        let proximoIdAvaliacao = avaliacoes.length + 1;
+        let ratingSelecionado = 0;
+
+        let carrinho = [];
+        const storePage = document.getElementById('store-page');
+        const cartPage = document.getElementById('cart-page');
+        const searchInput = document.getElementById('search-input');
+        const searchContainer = document.getElementById('search-container');
+        const cardModal = document.getElementById('card-modal');
+        const modalImage = document.getElementById('modal-image');
+        const modalTitle = document.getElementById('modal-title');
+        const modalPrice = document.getElementById('modal-price');
+        const modalDescription = document.getElementById('modal-description');
+        const modalBuyBtn = document.getElementById('modal-buy-btn');
+        const mainHeader = document.getElementById('main-header');
+        const mainFooter = document.getElementById('main-footer');
+
+        const avaliacoesContainer = document.getElementById('avaliacoes-container');
+        const avaliacaoForm = document.getElementById('avaliacao-form');
+        const cardIdAvaliacaoInput = document.getElementById('card-id-avaliacao');
+        const userNameInput = document.getElementById('user-name');
+        const reviewCommentInput = document.getElementById('review-comment');
+        const stars = document.querySelectorAll('.star-rating .star');
+
+        // Função para renderizar os produtos na vitrine
+        function renderizarProdutos(listaProdutos) {
+            const vitrine = document.getElementById('vitrine');
+            vitrine.innerHTML = ''; // Limpa a vitrine
+            listaProdutos.forEach(produto => {
+                const carta = document.createElement('div');
+                carta.className = 'cartas p-6 flex flex-col items-center justify-between';
+                carta.setAttribute('onclick', `abrirModal(${produto.id})`);
+                carta.innerHTML = `
+                    <h2 class="text-base font-bold text-center mb-4 text-[#ef56a0]">${produto.nome}</h2>
+                    <img src="${produto.imagem}" alt="${produto.nome}" class="w-full h-auto object-contain mb-4">
+                    <p class="text-lg font-bold my-2 text-[#ef56a0]">R$ ${produto.preco.toFixed(2).replace('.', ',')}</p>
+                    <button onclick="adicionarAoCarrinho(${produto.id}); event.stopPropagation();" class="btn-comprar w-full">Adicionar ao Carrinho</button>
+                `;
+                vitrine.appendChild(carta);
+            });
+        }
+
+        // Função para renderizar as estrelas de uma avaliação
+        function renderizarEstrelas(rating) {
+            let html = '';
+            for (let i = 0; i < 5; i++) {
+                if (i < rating) {
+                    html += '<span class="star-rating-display text-lg">&#9733;</span>';
+                } else {
+                    html += '<span class="text-lg text-gray-400">&#9733;</span>';
+                }
+            }
+            return html;
+        }
+
+        // Função para renderizar as avaliações de um produto
+        function renderizarAvaliacoes(idProduto) {
+            const avaliacoesDoProduto = avaliacoes.filter(avaliacao => avaliacao.cardId === idProduto);
+            avaliacoesContainer.innerHTML = '';
+            if (avaliacoesDoProduto.length === 0) {
+                avaliacoesContainer.innerHTML = '<p class="text-gray-500">Ainda não há avaliações para esta carta.</p>';
+            } else {
+                avaliacoesDoProduto.forEach(avaliacao => {
+                    const avaliacaoElement = document.createElement('div');
+                    avaliacaoElement.className = 'bg-white p-4 rounded-lg shadow-sm';
+                    avaliacaoElement.innerHTML = `
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-gray-800">${avaliacao.userName}</span>
+                            <div class="star-rating-display">${renderizarEstrelas(avaliacao.rating)}</div>
+                        </div>
+                        <p class="text-sm text-gray-600 mb-2">${avaliacao.comment}</p>
+                        <p class="text-xs text-gray-400 text-right">Avaliado em ${avaliacao.date}</p>
+                    `;
+                    avaliacoesContainer.appendChild(avaliacaoElement);
+                });
+            }
+        }
+
+        // Função para abrir o modal com os detalhes da carta
+        function abrirModal(idProduto) {
+            const produto = produtos.find(p => p.id === idProduto);
+            if (produto) {
+                modalImage.src = produto.imagem;
+                modalTitle.textContent = produto.nome;
+                modalPrice.textContent = `R$ ${produto.preco.toFixed(2).replace('.', ',')}`;
+                modalDescription.textContent = produto.descricao; // Adiciona a descrição aqui
+                
+                // Configura o ID da carta no formulário de avaliação
+                cardIdAvaliacaoInput.value = produto.id;
+                
+                // Renderiza as avaliações para o produto selecionado
+                renderizarAvaliacoes(produto.id);
+
+                modalBuyBtn.onclick = () => {
+                    adicionarAoCarrinho(produto.id);
+                    fecharModal();
+                };
+                cardModal.classList.remove('hidden');
+                
+                // Aplica o desfoque apenas nos elementos de fundo
+                mainHeader.classList.add('background-blurred');
+                storePage.classList.add('background-blurred');
+                mainFooter.classList.add('background-blurred');
+            }
+        }
+
+        // Função para fechar o modal
+        function fecharModal() {
+            cardModal.classList.add('hidden');
+            
+            // Remove o desfoque dos elementos de fundo
+            mainHeader.classList.remove('background-blurred');
+            storePage.classList.remove('background-blurred');
+            mainFooter.classList.remove('background-blurred');
+        }
+
+        // Função para adicionar um produto ao carrinho
+        function adicionarAoCarrinho(idProduto) {
+            const produto = produtos.find(p => p.id === idProduto);
+            if (produto) {
+                const itemExistente = carrinho.find(item => item.id === produto.id);
+                if (itemExistente) {
+                    itemExistente.quantidade++;
+                } else {
+                    carrinho.push({ ...produto, quantidade: 1 });
+                }
+                const message = document.createElement('div');
+                message.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg';
+                message.textContent = `"${produto.nome}" adicionado ao carrinho!`;
+                document.body.appendChild(message);
+                setTimeout(() => {
+                    message.remove();
+                }, 3000);
+            }
+        }
+
+        // Função para renderizar os itens do carrinho
+        function renderizarCarrinho() {
+            const listaCarrinho = document.getElementById('carrinho-lista');
+            const totalElement = document.getElementById('carrinho-total');
+            listaCarrinho.innerHTML = '';
+            let total = 0;
+            if (carrinho.length === 0) {
+                listaCarrinho.innerHTML = '<p class="text-center text-[#ef56a0]">Seu carrinho está vazio.</p>';
+            } else {
+                carrinho.forEach(item => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'flex justify-between items-center py-2 border-b border-gray-300';
+                    itemElement.innerHTML = `
+                        <div class="flex items-center">
+                            <img src="${item.imagem}" alt="${item.nome}" class="w-12 h-12 rounded-lg object-contain mr-4">
+                            <div>
+                                <h3 class="font-bold text-[#ef56a0]">${item.nome}</h3>
+                                <p class="text-sm text-gray-600">Qtd: ${item.quantidade}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <p class="font-bold text-[#ef56a0]">R$ ${(item.preco * item.quantidade).toFixed(2).replace('.', ',')}</p>
+                            <button onclick="removerDoCarrinho(${item.id})" class="btn-remover">Remover</button>
+                        </div>
+                    `;
+                    listaCarrinho.appendChild(itemElement);
+                    total += item.preco * item.quantidade;
+                });
+            }
+            totalElement.textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        // Função para remover um produto do carrinho
+        function removerDoCarrinho(idProduto) {
+            const itemIndex = carrinho.findIndex(item => item.id === idProduto);
+            if (itemIndex > -1) {
+                carrinho.splice(itemIndex, 1);
+            }
+            renderizarCarrinho();
+        }
+
+        // Função para ir para a página do carrinho
+        function goToCarrinho() {
+            storePage.classList.add('hidden');
+            cartPage.classList.remove('hidden');
+            renderizarCarrinho();
+        }
+        
+        // Função para voltar para a página da loja
+        function goToStore() {
+            cartPage.classList.add('hidden');
+            storePage.classList.remove('hidden');
+        }
+        
+        // Função para simular a finalização da compra
+        function finalizarCompra() {
+            const listaCarrinho = document.getElementById('carrinho-lista');
+            const totalElement = document.getElementById('carrinho-total');
+            carrinho = []; // Limpa o carrinho
+            listaCarrinho.innerHTML = '<p class="text-center text-[#ef56a0]">Compra finalizada! Seu carrinho está vazio.</p>';
+            totalElement.textContent = 'R$ 0,00';
+            setTimeout(() => {
+                goToStore(); // Volta para a loja após 3 segundos
+            }, 3000);
+        }
+
+        // Event listener para a barra de pesquisa
+        searchInput.addEventListener('keyup', (e) => {
+            const termo = e.target.value.toLowerCase();
+            const resultados = produtos.filter(p => p.nome.toLowerCase().includes(termo));
+            renderizarProdutos(resultados);
+        });
+
+        // Event listeners para expandir e contrair a barra de pesquisa
+        searchInput.addEventListener('focus', () => {
+            searchContainer.classList.add('expanded');
+        });
+
+        searchInput.addEventListener('blur', () => {
+            if (searchInput.value.trim() === '') {
+                searchContainer.classList.remove('expanded');
+            }
+        });
+
+        // Lógica de estrelas de avaliação
+        stars.forEach(star => {
+            star.addEventListener('click', (e) => {
+                ratingSelecionado = parseInt(e.target.dataset.value);
+                stars.forEach(s => s.classList.remove('selected'));
+                for (let i = 0; i < ratingSelecionado; i++) {
+                    stars[i].classList.add('selected');
+                }
+            });
+        });
+
+        // Lógica de envio do formulário de avaliação
+        avaliacaoForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const cardId = parseInt(cardIdAvaliacaoInput.value);
+            const userName = userNameInput.value.trim();
+            const reviewComment = reviewCommentInput.value.trim();
+            const rating = ratingSelecionado;
+
+            if (userName && reviewComment && rating > 0) {
+                const novaAvaliacao = {
+                    id: proximoIdAvaliacao++,
+                    cardId: cardId,
+                    userName: userName,
+                    rating: rating,
+                    comment: reviewComment,
+                    date: new Date().toLocaleDateString('pt-BR')
+                };
+                avaliacoes.push(novaAvaliacao);
+                
+                // Limpa o formulário e re-renderiza as avaliações
+                userNameInput.value = '';
+                reviewCommentInput.value = '';
+                ratingSelecionado = 0;
+                stars.forEach(s => s.classList.remove('selected'));
+                renderizarAvaliacoes(cardId);
+            } else {
+                // Alerta que todos os campos precisam ser preenchidos
+                const message = document.createElement('div');
+                message.className = 'fixed bottom-4 right-4 bg-red-500 text-white px-4 py-2 rounded-lg shadow-lg';
+                message.textContent = `Por favor, preencha todos os campos e selecione uma estrela.`;
+                document.body.appendChild(message);
+                setTimeout(() => {
+                    message.remove();
+                }, 3000);
+            }
+        });
+
+
+        // Chamada inicial para renderizar todos os produtos
+        renderizarProdutos(produtos);
+    </script>
+
+</body>
+</html>

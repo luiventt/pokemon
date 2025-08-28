@@ -1,0 +1,98 @@
+*{
+    margin: 0;
+    box-sizing: border-box;
+}
+body{
+    background-color: #f4bbd3;
+    background-image: url(https://pa1.aminoapps.com/6596/53945c6018e3ae9c832b09e4f26296b24fcdd5b3_hq.gif);
+}
+header{
+    height: 10vh;
+    border: solid 1px ;
+    margin-bottom: 25px;
+}
+header h1{
+    width: 100%;
+    height: 100%;
+    background-color:#ef56a0df ;
+    color:  #f3dad8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+main{
+    min-height: 80vh;
+    /* border: solid 1px ; */
+}
+main .vitrine{
+    height: 50%;
+    /* border: solid 1px ; */
+    display: flex;
+    justify-content: center; 
+    /* space-evelyn */
+    align-items: center;
+    gap: 40px;
+    font-family: Arial, Helvetica, sans-serif;
+}
+main .vitrine .cartas{
+    height: 90%;
+    width: 20%;
+    /* border: solid 1px white; */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px;
+    background-color: #f3dad8;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+}
+main .vitrine .cartas img{
+    height: 90%;
+    width: 60%;
+}
+/* From Uiverse.io by aasisodiya */ 
+button {
+ background-color: #eee;
+ border: none;
+ padding: 1rem;
+ font-size: 1rem;
+ width: 10em;
+ border-radius: 1rem;
+ color: lightcoral;
+ box-shadow: 0 0.4rem #dfd9d9;
+ cursor: pointer;
+}
+
+button:active {
+ color: white;
+ box-shadow: 0 0.2rem #dfd9d9;
+ transform: translateY(0.2rem);
+}
+
+button:hover:not(:disabled) {
+ background: lightcoral;
+ color: white;
+ text-shadow: 0 0.1rem #bcb4b4;
+}
+
+button:disabled {
+ cursor: auto;
+ color: grey;
+}
+footer{
+    height: 10vh;
+    border: solid 1px white;
+    background-color: #f3dad8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+    font-size: 10px;
+    color:#ef56a0df ;
+}
